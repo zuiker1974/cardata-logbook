@@ -41,16 +41,17 @@
 
 <form id="merge-form" method="post" action="{{ base }}/v/{{ v.id }}/trips/merge">
   <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}">
+  {% if type %}<input type="hidden" name="type" value="{{ type }}">{% endif %}
 </form>
 <div class="table-wrap card" style="padding:0">
 <table class="trips">
   <thead><tr>
-    <th></th><th>Päivä ja aika</th><th>Reitti</th><th>Mittari</th><th>km</th><th>Ajotyyppi</th><th>Tarkoitus</th><th>Kommentti</th><th></th>
+    <th>{% if rows %}<input type="checkbox" id="select-all" title="Valitse kaikki listan matkat">{% endif %}</th><th>Päivä ja aika</th><th>Reitti</th><th>Mittari</th><th>km</th><th>Ajotyyppi</th><th>Tarkoitus</th><th>Kommentti</th><th></th>
   </tr></thead>
   <tbody>
   {% for r in rows %}
     <tr class="{{ 'locked' if r.locked else '' }}">
-      <td>{% if not r.locked %}<input type="checkbox" name="ids" value="{{ r.id }}" form="merge-form" title="Valitse yhdistettäväksi">{% endif %}</td>
+      <td><input type="checkbox" name="ids" value="{{ r.id }}" form="merge-form" title="Valitse raportille tai yhdistettäväksi"></td>
       <td style="white-space:nowrap">{{ r.date }}<br><span class="muted">{{ r.start }}–{{ r.end }}</span>
         {% if r.locked %}<br><span class="chip">lukittu</span>{% endif %}</td>
       <td class="route">{{ r.from or "?" }} → {{ r.to or "?" }}
@@ -97,6 +98,13 @@
   </tbody>
 </table>
 </div>
-<p><button form="merge-form" type="submit">Yhdistä valitut matkat</button>
-  <span class="muted small">Yhdistäminen koskee vain tämän auton ({{ v.id }}) matkoja.</span></p>
+<div class="card">
+  <b>Valitut matkat</b> <span class="muted small" id="selection-info">(ei valintoja)</span>
+  <div class="toolbar">
+    <button form="merge-form" type="submit" formaction="{{ base }}/v/{{ v.id }}/selection" formmethod="get" name="kind" value="pdf" data-min="1">Raportti valituista (PDF)</button>
+    <button form="merge-form" type="submit" formaction="{{ base }}/v/{{ v.id }}/selection" formmethod="get" name="kind" value="xlsx" data-min="1">Raportti valituista (Excel)</button>
+    <button form="merge-form" type="submit" class="secondary" data-min="2">Yhdistä valitut matkat</button>
+  </div>
+  <p class="muted small">Valitse matkat rastittamalla, esim. matkalaskun liitteeksi. Raportti sisältää vain valitut matkat aikajärjestyksessä ja on merkitty osaraportiksi; virallinen ajopäiväkirja on Raportit-sivun kuukausi- tai vuosiraportti. Lukittujen kuukausien matkoja voi valita raportille, mutta ei yhdistää. Kaikki koskee vain tämän auton ({{ v.id }}) matkoja.</p>
+</div>
 {% endblock %}
