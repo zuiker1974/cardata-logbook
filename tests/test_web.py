@@ -98,3 +98,15 @@ def test_ingress_restriction(tmp_path):
     s.data_dir = str(tmp_path / "data")
     c = TestClient(create_app(LogbookApp(s), restrict=True))
     assert c.get("/").status_code == 403
+
+
+def test_trip_list_newest_first(client):
+    r = client.get("/v/530e?year=2026&month=10")
+    assert r.status_code == 200
+    body = r.text
+    # helpers: trip(1, ...) = 1.10., trip(2, ...) = 2.10.
+    assert body.index("02.10.2026") < body.index("01.10.2026")
+    # aukko (1.10. -> 2.10.) näkyy uudemman matkan alapuolella, ennen vanhempaa matkaa
+    gap = body.index('class="gap"')
+    assert body.index("02.10.2026") < gap < body.index("01.10.2026")
+    assert 'autocomplete="off"' in body

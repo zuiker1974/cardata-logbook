@@ -4,7 +4,7 @@
 {% set page = 'costs' %}
 {% include "_vehicle_header.html" %}
 <div class="card">
-  <form class="toolbar" method="get" action="{{ base }}/v/{{ v.id }}/costs">
+  <form class="toolbar" method="get" action="{{ base }}/v/{{ v.id }}/costs" autocomplete="off">
     <label class="f">Vuosi
       <select name="year">{% for y in years %}<option value="{{ y }}" {{ 'selected' if y == year else '' }}>{{ y }}</option>{% endfor %}</select>
     </label>
