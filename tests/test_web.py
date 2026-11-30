@@ -110,3 +110,37 @@ def test_trip_list_newest_first(client):
     gap = body.index('class="gap"')
     assert body.index("02.10.2026") < gap < body.index("01.10.2026")
     assert 'autocomplete="off"' in body
+
+
+
+def test_selection_report(client):
+    # matkalista näyttää valintaruudut ja raporttipainikkeet
+    r = client.get("/v/530e?year=2026&month=10")
+    assert "/api/hassio_ingress/abc/v/530e/selection" in r.text and 'id="select-all"' in r.text
+    # PDF vain valituista (järjestys korjataan aikajärjestykseen)
+    r = client.get("/v/530e/selection?kind=pdf&ids=3&ids=1&year=2026&month=10")
+    assert r.status_code == 200 and r.content[:4] == b"%PDF"
+    assert "Ajopaivakirja_530e_ABC-123_valitut_" in r.headers["content-disposition"]
+    # Excel: vain valitut rivit, ei _meta-välilehteä (ei voi tuoda takaisin)
+    r = client.get("/v/530e/selection?kind=xlsx&ids=1&ids=3")
+    assert r.status_code == 200
+    wb = load_workbook(io.BytesIO(r.content))
+    assert wb.sheetnames == ["Valitut matkat"]
+    ws = wb["Valitut matkat"]
+    ids = [ws.cell(row=i, column=13).value for i in range(1, ws.max_row + 1)]
+    assert [i for i in ids if isinstance(i, int)] == [1, 3]
+    assert ws.cell(row=ws.max_row, column=8).value == 25  # 15 + 10 km
+    r = client.post("/v/530e/import", files={"file": ("v.xlsx", r.content)}, follow_redirects=False)
+    assert "err=" in r.headers["location"]
+    # tyhjä valinta ja toisen auton matka hylätään
+    r = client.get("/v/530e/selection?kind=pdf&year=2026&month=10", follow_redirects=False)
+    assert r.status_code == 303 and "err=" in r.headers["location"] and "month=10" in r.headers["location"]
+    r = client.get("/v/530e/selection?kind=pdf&ids=1&ids=99", follow_redirects=False)
+    assert "err=" in r.headers["location"]
+    # yhdistetyn matkan osaa ei voi valita, yhdistetyn voi
+    client.post("/v/530e/trips/merge", data={"ids": ["1", "2"]})
+    r = client.get("/v/530e/selection?kind=pdf&ids=1", follow_redirects=False)
+    assert "err=" in r.headers["location"]
+    parent = client.app_state.services["530e"].db.list_trips()[0]["id"]
+    r = client.get(f"/v/530e/selection?kind=xlsx&ids={parent}")
+    assert r.status_code == 200

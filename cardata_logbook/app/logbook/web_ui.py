@@ -21,6 +21,7 @@ from .integrity import purpose_issues, summarize
 from .pdf_report import build_month_pdf, build_year_pdf
 from .report_data import APP_VERSION, MONTH_NAMES, ReportFilter, consumption_row, fmt_km, fmt_qty, trip_row
 from .discovery import suggest_id
+from .selection_report import build_selection_pdf, build_selection_xlsx, file_name as selection_file_name, parse_ids, selected_trips
 from .service import LockBlocked, VehicleService
 from .vehicle_registry import (
     FUEL_TYPE_LABELS,
@@ -545,6 +546,25 @@ def create_app(app_state, restrict: bool | None = None) -> FastAPI:
         if kind == "csv":
             return attachment(build_csv(ctx, year, flt), ctx.csv_name(year, flt), "text/csv; charset=utf-8")
         raise HTTPException(400, "Tuntematon raporttityyppi.")
+
+    @api.get("/v/{vid}/selection")
+    async def selection_report(request: Request, vid: str, kind: str = "pdf"):
+        """Raportti Matkat-listassa rastitetuista matkoista (vain tämän auton)."""
+        svc = svc_or_404(vid)
+        q = request.query_params
+        ids = parse_ids(q.getlist("ids"))
+        back = {k: q.get(k) for k in ("year", "month", "type") if q.get(k)}
+        try:
+            trips = selected_trips(svc.ctx, ids)
+        except LogbookError as exc:
+            return redirect(request, f"/v/{vid}", err=str(exc), **back)
+        if kind == "xlsx":
+            return attachment(
+                build_selection_xlsx(svc.ctx, trips),
+                selection_file_name(svc.ctx, trips, "xlsx"),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+        return attachment(build_selection_pdf(svc.ctx, trips), selection_file_name(svc.ctx, trips, "pdf"), "application/pdf")
 
     @api.post("/v/{vid}/import")
     async def upload(request: Request, vid: str, file: UploadFile = File(...)):

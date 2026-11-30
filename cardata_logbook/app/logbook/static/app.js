@@ -51,14 +51,28 @@
   } catch (e) { /* localStorage ei käytettävissä */ }
   var merge = document.getElementById("merge-form");
   if (merge) {
+    // valintaruudut ovat taulukossa lomakkeen ulkopuolella (form="merge-form"), joten ne
+    // löytyvät lomakkeen elements-listasta eivätkä querySelectorAll-haulla
+    function boxes() {
+      return Array.prototype.filter.call(merge.elements, function (el) { return el.name === "ids" && el.type === "checkbox"; });
+    }
+    function checked() { return boxes().filter(function (el) { return el.checked; }); }
+    var info = document.getElementById("selection-info");
+    var all = document.getElementById("select-all");
+    function refresh() {
+      var c = checked().length;
+      if (info) info.textContent = c ? "(" + c + " valittu)" : "(ei valintoja)";
+      if (all) { all.checked = c > 0 && c === boxes().length; all.indeterminate = c > 0 && c < boxes().length; }
+    }
+    boxes().forEach(function (el) { el.addEventListener("change", refresh); });
+    if (all) all.addEventListener("change", function () { boxes().forEach(function (el) { el.checked = all.checked; }); refresh(); });
+    refresh();
     merge.addEventListener("submit", function (e) {
-      // valintaruudut ovat taulukossa lomakkeen ulkopuolella (form="merge-form"), joten ne
-      // löytyvät lomakkeen elements-listasta eivätkä querySelectorAll-haulla
-      var n = 0;
-      Array.prototype.forEach.call(merge.elements, function (el) {
-        if (el.name === "ids" && el.checked) n++;
-      });
-      if (n < 2) { e.preventDefault(); alertBox("Valitse vähintään kaksi saman auton matkaa yhdistettäväksi."); }
+      var min = (e.submitter && e.submitter.dataset.min) ? parseInt(e.submitter.dataset.min, 10) : 2;
+      if (checked().length < min) {
+        e.preventDefault();
+        alertBox(min > 1 ? "Valitse vähintään kaksi saman auton matkaa yhdistettäväksi." : "Valitse vähintään yksi matka raportille.");
+      }
     });
   }
 })();

@@ -1,5 +1,12 @@
 # Muutosloki
 
+## 1.0.4
+- Raportti valituista matkoista (esim. matkalaskun liitteeksi): rastita matkat Matkat-listassa ja paina
+  *Raportti valituista (PDF)* tai *(Excel)*. Raportti sisältää vain valitut matkat aikajärjestyksessä,
+  niiden yhteiskilometrit ja auton tiedot, ja se on merkitty osaraportiksi. Excel on vain luku eikä sitä voi tuoda takaisin.
+- Valintaruudut näkyvät nyt myös lukittujen kuukausien matkoilla (raporttia varten; yhdistää voi edelleen vain avoimia matkoja).
+  Otsikkorivin ruudulla voi valita kaikki listan matkat.
+
 ## 1.0.3
 - Matkat-sivu näyttää uusimman matkan ensimmäisenä. Mittarilukeman aukko näkyy edelleen kahden matkan välissä.
 - Matkat- ja Kulut-sivun kuukausivalinta ei enää jää selaimen muistiin, vaan sivu avautuu aina kuluvaan kuukauteen.

@@ -1,5 +1,5 @@
 name: CarData Logbook
-version: "1.0.3"
+version: "1.0.4"
 slug: cardata_logbook
 description: Automaattinen ajopäiväkirja Home Assistantin BMW CarData -integraation datasta
 url: https://github.com/zuiker1974/cardata-logbook
