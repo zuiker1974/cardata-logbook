@@ -1,5 +1,11 @@
 # Muutosloki
 
+## 1.0.3
+- Matkat-sivu näyttää uusimman matkan ensimmäisenä. Mittarilukeman aukko näkyy edelleen kahden matkan välissä.
+- Matkat- ja Kulut-sivun kuukausivalinta ei enää jää selaimen muistiin, vaan sivu avautuu aina kuluvaan kuukauteen.
+- Korjaus: "Yhdistä valitut matkat" ei tehnyt mitään. Painike laski valitut matkat väärin (nolla) ja näytti ilmoituksen sivun yläreunassa, jota ei näkynyt. Ilmoitus vieritetään nyt näkyviin.
+- Sivun alalaidan versionumero korjattu.
+
 ## 1.0.2
 - Korjaus: lataus muualla kuin kotona jäi kirjaamatta, jos auto lähti kotoa ilman irrotustietoa
   (latausmenetelmä pysyi `AC_TYPE2PLUG`). Lataus tunnistetaan nyt myös auton lataustilasta.

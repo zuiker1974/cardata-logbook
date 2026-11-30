@@ -191,6 +191,7 @@ def create_app(app_state, restrict: bool | None = None) -> FastAPI:
         types = [type] if type in TRIP_TYPE_LABELS else None
         trips = svc.db.list_trips(start, end, trip_types=types)
         all_in_period = svc.db.list_trips(start, end)
+        trips = list(reversed(trips))  # uusin matka ensin
         rows = [trip_row(svc.db, t) for t in trips]
         locked = {}
         for t in trips:

@@ -4,7 +4,7 @@
 {% set page = 'trips' %}
 {% include "_vehicle_header.html" %}
 <div class="card">
-  <form class="toolbar" method="get" action="{{ base }}/v/{{ v.id }}">
+  <form class="toolbar" method="get" action="{{ base }}/v/{{ v.id }}" autocomplete="off">
     <label class="f">Vuosi
       <select name="year">{% for y in years %}<option value="{{ y }}" {{ 'selected' if y == year else '' }}>{{ y }}</option>{% endfor %}</select>
     </label>
@@ -49,23 +49,6 @@
   </tr></thead>
   <tbody>
   {% for r in rows %}
-    {% set g = gaps_by_next.get(r.id) %}
-    {% if g %}
-    <tr class="gap"><td></td><td colspan="8">
-      ⚠ {{ g.message }}{% if g.kind == 'overlap' %} (päällekkäisyys, korjaa mittarilukema matkalta){% endif %}
-      {% if g.kind == 'gap' and g.ack_reason %} · kuitattu: {{ g.ack_reason }}
-      {% elif g.kind == 'gap' and not r.locked %}
-        · <a href="{{ base }}/v/{{ v.id }}/new?prev={{ g.prev_trip_id }}&next={{ g.next_trip_id }}">Lisää puuttuva ajo</a>
-        <details style="display:inline-block"><summary>Kuittaa ilman ajoa</summary>
-          <form method="post" action="{{ base }}/v/{{ v.id }}/gaps/ack" class="toolbar">
-            <input type="hidden" name="prev" value="{{ g.prev_trip_id }}"><input type="hidden" name="next" value="{{ g.next_trip_id }}">
-            <input name="reason" placeholder="Perustelu, esim. korjaamon koeajo" required size="40">
-            <button class="small">Kuittaa</button>
-          </form>
-        </details>
-      {% endif %}
-    </td></tr>
-    {% endif %}
     <tr class="{{ 'locked' if r.locked else '' }}">
       <td>{% if not r.locked %}<input type="checkbox" name="ids" value="{{ r.id }}" form="merge-form" title="Valitse yhdistettäväksi">{% endif %}</td>
       <td style="white-space:nowrap">{{ r.date }}<br><span class="muted">{{ r.start }}–{{ r.end }}</span>
@@ -90,6 +73,24 @@
         {% endif %}
       </td>
     </tr>
+    {# uusin ensin: aukko näytetään sitä edeltävän (alempana olevan) matkan yläpuolella #}
+    {% set g = gaps_by_next.get(r.id) %}
+    {% if g %}
+    <tr class="gap"><td></td><td colspan="8">
+      ⚠ {{ g.message }}{% if g.kind == 'overlap' %} (päällekkäisyys, korjaa mittarilukema matkalta){% endif %}
+      {% if g.kind == 'gap' and g.ack_reason %} · kuitattu: {{ g.ack_reason }}
+      {% elif g.kind == 'gap' and not r.locked %}
+        · <a href="{{ base }}/v/{{ v.id }}/new?prev={{ g.prev_trip_id }}&next={{ g.next_trip_id }}">Lisää puuttuva ajo</a>
+        <details style="display:inline-block"><summary>Kuittaa ilman ajoa</summary>
+          <form method="post" action="{{ base }}/v/{{ v.id }}/gaps/ack" class="toolbar">
+            <input type="hidden" name="prev" value="{{ g.prev_trip_id }}"><input type="hidden" name="next" value="{{ g.next_trip_id }}">
+            <input name="reason" placeholder="Perustelu, esim. korjaamon koeajo" required size="40">
+            <button class="small">Kuittaa</button>
+          </form>
+        </details>
+      {% endif %}
+    </td></tr>
+    {% endif %}
   {% else %}
     <tr><td colspan="9" class="muted">Ei matkoja valitulla jaksolla.</td></tr>
   {% endfor %}
