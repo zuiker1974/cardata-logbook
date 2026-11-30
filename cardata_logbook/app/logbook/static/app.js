@@ -27,7 +27,11 @@
   }
   function alertBox(text) {
     var box = document.getElementById("live-msg");
-    if (box) { box.textContent = text; box.style.display = "block"; }
+    if (box) {
+      box.textContent = text;
+      box.style.display = "block";
+      if (box.scrollIntoView) box.scrollIntoView({ block: "center" });
+    }
   }
   document.querySelectorAll("[data-field]").forEach(function (el) {
     el.dataset.last = el.value;
@@ -48,7 +52,12 @@
   var merge = document.getElementById("merge-form");
   if (merge) {
     merge.addEventListener("submit", function (e) {
-      var n = merge.querySelectorAll("input[name=ids]:checked").length;
+      // valintaruudut ovat taulukossa lomakkeen ulkopuolella (form="merge-form"), joten ne
+      // löytyvät lomakkeen elements-listasta eivätkä querySelectorAll-haulla
+      var n = 0;
+      Array.prototype.forEach.call(merge.elements, function (el) {
+        if (el.name === "ids" && el.checked) n++;
+      });
       if (n < 2) { e.preventDefault(); alertBox("Valitse vähintään kaksi saman auton matkaa yhdistettäväksi."); }
     });
   }
