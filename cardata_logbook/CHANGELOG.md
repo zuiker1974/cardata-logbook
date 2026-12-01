@@ -1,5 +1,11 @@
 # Muutosloki
 
+## 1.0.5
+- Raportti valituista matkoista toimii nyt kuukausirajan yli: valinta säilyy (auton mukaan), kun vaihdat
+  kuukautta tai vuotta, ja raportille tulevat kaikkien kuukausien valitut matkat. Laskuri kertoo, montako
+  valituista on muilla kuukausilla, ja *Tyhjennä valinta* poistaa valinnat. Yhdistäminen koskee edelleen
+  vain näkyvän sivun matkoja.
+
 ## 1.0.4
 - Raportti valituista matkoista (esim. matkalaskun liitteeksi): rastita matkat Matkat-listassa ja paina
   *Raportti valituista (PDF)* tai *(Excel)*. Raportti sisältää vain valitut matkat aikajärjestyksessä,

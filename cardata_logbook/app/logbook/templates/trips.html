@@ -103,8 +103,9 @@
   <div class="toolbar">
     <button form="merge-form" type="submit" formaction="{{ base }}/v/{{ v.id }}/selection" formmethod="get" name="kind" value="pdf" data-min="1">Raportti valituista (PDF)</button>
     <button form="merge-form" type="submit" formaction="{{ base }}/v/{{ v.id }}/selection" formmethod="get" name="kind" value="xlsx" data-min="1">Raportti valituista (Excel)</button>
-    <button form="merge-form" type="submit" class="secondary" data-min="2">Yhdistä valitut matkat</button>
+    <button form="merge-form" type="submit" class="secondary" data-min="2" data-merge="1">Yhdistä valitut matkat</button>
+    <button type="button" class="secondary" id="selection-clear">Tyhjennä valinta</button>
   </div>
-  <p class="muted small">Valitse matkat rastittamalla, esim. matkalaskun liitteeksi. Raportti sisältää vain valitut matkat aikajärjestyksessä ja on merkitty osaraportiksi; virallinen ajopäiväkirja on Raportit-sivun kuukausi- tai vuosiraportti. Lukittujen kuukausien matkoja voi valita raportille, mutta ei yhdistää. Kaikki koskee vain tämän auton ({{ v.id }}) matkoja.</p>
+  <p class="muted small">Valitse matkat rastittamalla, esim. matkalaskun liitteeksi. Valinta säilyy, kun vaihdat kuukautta tai vuotta, joten voit koota raportin usean kuukauden matkoista. Raportti sisältää vain valitut matkat aikajärjestyksessä ja on merkitty osaraportiksi; virallinen ajopäiväkirja on Raportit-sivun kuukausi- tai vuosiraportti. Lukittujen kuukausien matkoja voi valita raportille, mutta ei yhdistää. Kaikki koskee vain tämän auton ({{ v.id }}) matkoja.</p>
 </div>
 {% endblock %}
