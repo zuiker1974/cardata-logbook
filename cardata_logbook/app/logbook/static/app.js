@@ -51,28 +51,64 @@
   } catch (e) { /* localStorage ei käytettävissä */ }
   var merge = document.getElementById("merge-form");
   if (merge) {
-    // valintaruudut ovat taulukossa lomakkeen ulkopuolella (form="merge-form"), joten ne
-    // löytyvät lomakkeen elements-listasta eivätkä querySelectorAll-haulla
+    // Valinta muistetaan auton mukaan selaimessa, jotta raportille voi koota matkoja usealta
+    // kuukaudelta (esim. marras-joulukuu). Valintaruudut ovat taulukossa lomakkeen ulkopuolella
+    // (form="merge-form"), joten ne löytyvät lomakkeen elements-listasta.
+    var key = "cardataLogbookSelection:" + (car || "");
+    function load() {
+      try { var v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v.map(String) : []; }
+      catch (e) { return []; }
+    }
+    function store(ids) { try { localStorage.setItem(key, JSON.stringify(ids)); } catch (e) { /* ei muistia */ } }
+    var selected = load();
     function boxes() {
       return Array.prototype.filter.call(merge.elements, function (el) { return el.name === "ids" && el.type === "checkbox"; });
     }
+    function visibleIds() { return boxes().map(function (el) { return el.value; }); }
     function checked() { return boxes().filter(function (el) { return el.checked; }); }
     var info = document.getElementById("selection-info");
     var all = document.getElementById("select-all");
+    function sync() {
+      // näkyvien ruutujen tila talteen, muiden sivujen valinnat säilyvät
+      var vis = visibleIds();
+      selected = selected.filter(function (id) { return vis.indexOf(id) < 0; })
+        .concat(checked().map(function (el) { return el.value; }));
+      store(selected);
+    }
     function refresh() {
-      var c = checked().length;
-      if (info) info.textContent = c ? "(" + c + " valittu)" : "(ei valintoja)";
+      var c = checked().length, n = selected.length, other = n - c;
+      if (info) {
+        info.textContent = n ? "(" + n + " valittu" + (other > 0 ? ", joista " + other + " muilla kuukausilla" : "") + ")" : "(ei valintoja)";
+      }
       if (all) { all.checked = c > 0 && c === boxes().length; all.indeterminate = c > 0 && c < boxes().length; }
     }
-    boxes().forEach(function (el) { el.addEventListener("change", refresh); });
-    if (all) all.addEventListener("change", function () { boxes().forEach(function (el) { el.checked = all.checked; }); refresh(); });
+    boxes().forEach(function (el) {
+      el.checked = selected.indexOf(el.value) >= 0;
+      el.addEventListener("change", function () { sync(); refresh(); });
+    });
+    if (all) all.addEventListener("change", function () { boxes().forEach(function (el) { el.checked = all.checked; }); sync(); refresh(); });
+    var clear = document.getElementById("selection-clear");
+    if (clear) clear.addEventListener("click", function () { boxes().forEach(function (el) { el.checked = false; }); selected = []; store(selected); refresh(); });
     refresh();
     merge.addEventListener("submit", function (e) {
-      var min = (e.submitter && e.submitter.dataset.min) ? parseInt(e.submitter.dataset.min, 10) : 2;
-      if (checked().length < min) {
-        e.preventDefault();
-        alertBox(min > 1 ? "Valitse vähintään kaksi saman auton matkaa yhdistettäväksi." : "Valitse vähintään yksi matka raportille.");
+      Array.prototype.forEach.call(merge.querySelectorAll("input.sel-extra"), function (el) { el.remove(); });
+      var isMerge = !!(e.submitter && e.submitter.dataset.merge);
+      if (isMerge) {
+        // yhdistetään vain tällä sivulla näkyviä matkoja
+        if (checked().length < 2) { e.preventDefault(); alertBox("Valitse vähintään kaksi saman auton matkaa yhdistettäväksi."); return; }
+        var vis = visibleIds();
+        selected = selected.filter(function (id) { return vis.indexOf(id) < 0; });
+        store(selected);
+        return;
       }
+      if (selected.length < 1) { e.preventDefault(); alertBox("Valitse vähintään yksi matka raportille."); return; }
+      var vis2 = visibleIds();
+      selected.forEach(function (id) {
+        if (vis2.indexOf(id) >= 0) return;
+        var h = document.createElement("input");
+        h.type = "hidden"; h.name = "ids"; h.value = id; h.className = "sel-extra";
+        merge.appendChild(h);
+      });
     });
   }
 })();

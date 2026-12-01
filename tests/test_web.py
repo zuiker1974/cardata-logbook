@@ -144,3 +144,16 @@ def test_selection_report(client):
     parent = client.app_state.services["530e"].db.list_trips()[0]["id"]
     r = client.get(f"/v/530e/selection?kind=xlsx&ids={parent}")
     assert r.status_code == 200
+
+
+def test_selection_report_across_months(client):
+    db = client.app_state.services["530e"].db
+    db.insert_trip(trip(1, 8, 10060, 12, "business", "Joulukuun asiakas", month=11))
+    nov = db.list_trips()[-1]["id"]
+    r = client.get("/v/530e?year=2026&month=11")
+    assert "Tyhjennä valinta" in r.text
+    r = client.get(f"/v/530e/selection?kind=xlsx&ids=1&ids={nov}")
+    assert r.status_code == 200
+    ws = load_workbook(io.BytesIO(r.content))["Valitut matkat"]
+    assert [ws.cell(row=i, column=13).value for i in range(1, ws.max_row + 1) if isinstance(ws.cell(row=i, column=13).value, int)] == [1, nov]
+    assert "valitut_2026-10-01_2026-11-01" in r.headers["content-disposition"]

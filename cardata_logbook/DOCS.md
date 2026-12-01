@@ -101,7 +101,7 @@ näkymänsä (`/v/<tunniste>`). Kaikkien autojen yhteistä näkymää ei ole.
 - **Matkat:** suodata vuoden, kuukauden ja ajotyypin mukaan. Ajotyyppi, tarkoitus ja kommentti
   tallentuvat heti. Työajolle tarkoitus on pakollinen ennen jakson lukitusta.
 - **Yhdistäminen:** valitse peräkkäiset matkapätkät ja paina *Yhdistä valitut matkat*. *Pura* palauttaa ne.
-- **Raportti valituista matkoista** (esim. matkalasku): rastita matkat ja paina *Raportti valituista (PDF)* tai *(Excel)*. Raportissa ovat vain valitut saman auton matkat ja niiden yhteiskilometrit. Se on osaraportti; virallinen ajopäiväkirja on kuukausi- tai vuosiraportti.
+- **Raportti valituista matkoista** (esim. matkalasku): rastita matkat ja paina *Raportti valituista (PDF)* tai *(Excel)*. Raportissa ovat vain valitut saman auton matkat ja niiden yhteiskilometrit. Valinta säilyy kuukautta vaihdettaessa, joten raportin voi koota usean kuukauden matkoista (esim. marras–joulukuu); *Tyhjennä valinta* aloittaa alusta. Se on osaraportti; virallinen ajopäiväkirja on kuukausi- tai vuosiraportti.
 - **Mittariaukot:** jos seuraava matka alkaa suuremmalla lukemalla kuin edellinen päättyi, listassa
   näkyy varoitusrivi. Siitä voi lisätä puuttuvan ajon tai kuitata aukon perustellusti.
 - **Korjaukset:** matkan *tiedot*-sivulla voi korjata paikan, ajan tai mittarilukeman. Korjaus vaatii
